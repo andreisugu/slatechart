@@ -19,6 +19,8 @@ SPEC.loader.exec_module(MOD)
 
 class CurseForgePublishTests(unittest.TestCase):
     def test_version_and_release_type(self) -> None:
+        self.assertEqual(MOD.DEFAULT_GAME_VERSION, "26.4.1")
+        self.assertEqual(MOD.JAVA_VERSION, "25")
         self.assertEqual(MOD.normalize_version("v1.2.3"), "1.2.3")
         self.assertEqual(MOD.determine_release_type("1.2.3"), "release")
         self.assertEqual(MOD.determine_release_type("1.2.3-beta.1"), "beta")
@@ -52,7 +54,7 @@ class CurseForgePublishTests(unittest.TestCase):
             {"id": 100, "name": "26.3", "slug": "minecraft-26.3"},
         ]
         versions = [
-            {"id": 201, "gameVersionTypeID": 2, "name": "Java 21"},
+            {"id": 201, "gameVersionTypeID": 2, "name": "Java 25"},
             {"id": 202, "gameVersionTypeID": 68441, "name": "Fabric"},
             {"id": 203, "gameVersionTypeID": 75208, "name": "Server"},
             {"id": 204, "gameVersionTypeID": 100, "name": "26.3"},

@@ -16,11 +16,35 @@ fi
 rm -rf bin
 mkdir -p bin
 
-SERVER_JAR=$(find libs -maxdepth 1 -name 'server-*.jar' -print | LC_ALL=C sort | head -n 1)
-LOADER_JAR=$(find libs -maxdepth 1 -name 'fabric-loader-*.jar' -print | LC_ALL=C sort | head -n 1)
+if [ -f libs/active.env ]; then
+    MC_VERSION=""
+    LOADER_VER=""
+    FAPI_VER=""
+    # shellcheck source=/dev/null
+    source libs/active.env
+    if [ -z "$MC_VERSION" ] || [ -z "$LOADER_VER" ] || [ -z "$FAPI_VER" ]; then
+        echo "❌ Error: libs/active.env is missing dependency pins."
+        exit 1
+    fi
+    SERVER_JAR="libs/server-${MC_VERSION}.jar"
+    LOADER_JAR="libs/fabric-loader-${LOADER_VER}.jar"
+    MC_LIBS_DIR="libs/mc-libs-${MC_VERSION}"
+    FABRIC_MODULES_DIR="libs/fabric-modules-${FAPI_VER}"
+else
+    # Fallback for pre-manifest dependency directories.
+    SERVER_JAR=$(find libs -maxdepth 1 -name 'server-*.jar' -print | LC_ALL=C sort | head -n 1)
+    LOADER_JAR=$(find libs -maxdepth 1 -name 'fabric-loader-*.jar' -print | LC_ALL=C sort | head -n 1)
+    MC_LIBS_DIR="libs/mc-libs"
+    FABRIC_MODULES_DIR="libs/fabric-modules"
+fi
 
 if [ -z "$SERVER_JAR" ] || [ -z "$LOADER_JAR" ]; then
-    echo "❌ Error: Could not find server-*.jar or fabric-loader-*.jar in libs/."
+    echo "❌ Error: Could not find the selected server or Fabric Loader jar in libs/."
+    echo "💡 Run ./scripts/setup-deps.sh to download dependencies."
+    exit 1
+fi
+if [ ! -d "$MC_LIBS_DIR" ] || [ ! -d "$FABRIC_MODULES_DIR" ]; then
+    echo "❌ Error: Selected Minecraft/Fabric library directories are missing."
     echo "💡 Run ./scripts/setup-deps.sh to download dependencies."
     exit 1
 fi
@@ -29,7 +53,7 @@ echo "📦 Compiling Java sources with ${SERVER_JAR}..."
 # --release 21 pins the bytecode target to Java 21 (class major 65) regardless of
 # the JDK used to build, so the jar runs on Java 21+ servers. Dependency jars on the
 # classpath may be newer (MC 26.x is Java 25 bytecode); javac reads them fine.
-javac --release 21 -cp "${SERVER_JAR}:${LOADER_JAR}:libs/fabric-modules/*:libs/mc-libs/*" \
+javac --release 21 -cp "${SERVER_JAR}:${LOADER_JAR}:${FABRIC_MODULES_DIR}/*:${MC_LIBS_DIR}/*" \
       -d bin src/main/java/xyz/chaonius/webmap/*.java
 
 # Copy mod metadata and assets

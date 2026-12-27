@@ -35,7 +35,7 @@ Thank you for checking out the mod!
 * **Can I hide players from the map?** Yes. `/webmap hide` hides yourself, `/webmap hide <player>` (operators) hides someone else, and `/webmap show` / `/webmap show <player>` bring them back. Spectators and invisible players are excluded automatically (configurable via `hide_spectators` and `hide_invisible`).
 * **How do I pre-render around spawn or a base?** Operators run `/webmap render <radius>` (1–64 chunks, default 12), e.g. `/webmap render 16` renders a 16-chunk radius around the executing player.
 * **When do config changes apply?** Automatically within a few seconds (the config is watched live), or immediately with `/webmap reload`. Changing `http_port`, `bind_address`, or `tile_cache_directory` requires a restart, since the web server binds and the tile cache directory is opened at startup.
-* **Supported versions?** Minecraft 1.21+ (the range declared in `fabric.mod.json`; the build compiles against Minecraft 26.3, with a 26.2 preset in `scripts/setup-deps.sh`), Fabric Loader 0.16+ (dependency setup uses 0.19.5 for 26.3 and 0.19.3 for 26.2), Fabric API required. Java 21 or newer to run; building from source requires JDK 25+ (the dependency jars are Java 25 bytecode).
+* **Supported versions?** Minecraft 1.21+ (the range declared in `fabric.mod.json`; the build compiles against Minecraft 26.4.1, with 26.3 and 26.2 presets in `scripts/setup-deps.sh`), Fabric Loader 0.16+ (dependency setup uses 0.20.1 for 26.4.1, 26.3, and 26.2), Fabric API required. Use the Java runtime required by your server (Java 25 for 26.x, Java 21 for 1.21.x); building from source requires JDK 25+.
 
 ## In-Game Commands
 

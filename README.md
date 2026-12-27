@@ -1,6 +1,6 @@
 # SlateChart
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B%20%7C%2026.2%20%7C%2026.3-brightgreen.svg)](https://www.curseforge.com/minecraft/mc-mods/slatechart)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.1-brightgreen.svg)](https://www.curseforge.com/minecraft/mc-mods/slatechart)
 [![Fabric Mod](https://img.shields.io/badge/Mod%20Loader-Fabric-blue.svg)](https://fabricmc.net/)
 [![Build Status](https://github.com/andreisugu/slatechart/actions/workflows/ci.yml/badge.svg)](https://github.com/andreisugu/slatechart/actions/workflows/ci.yml)
 [![CurseForge](https://img.shields.io/badge/CurseForge-SlateChart-orange.svg)](https://www.curseforge.com/minecraft/mc-mods/slatechart)
@@ -17,7 +17,7 @@ The copy-paste description for the CurseForge mod page is maintained in `docs/ST
 
 ## CI and publishing
 
-GitHub Actions runs the unit tests, shellcheck, build, and artifact checks in [CI](docs/CI.md). The daily upstream watcher and release publishing setup are documented in [the updater playbook](docs/updater-playbook.md) and [CurseForge publishing guide](docs/PUBLISHING.md). CurseForge publishing uses repository secrets and is skipped cleanly until they are configured.
+GitHub Actions runs the unit tests, shellcheck, build, and artifact checks in [CI](docs/CI.md). The daily upstream watcher and release publishing setup are documented in [the updater playbook](docs/updater-playbook.md) and [CurseForge publishing guide](docs/PUBLISHING.md). CurseForge publishing uses the configured repository secrets.
 
 ## About
 
@@ -45,13 +45,14 @@ This mod is purely server-side. Players joining your server do not need to insta
 
 | Minecraft | Loader | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| 26.3 | Fabric | Supported | Built against Fabric Loader 0.19.5 and Fabric API 0.161.0+26.3 (`scripts/setup-deps.sh`) |
-| 26.2 | Fabric | Supported | Built against Fabric Loader 0.19.3 and Fabric API 0.158.0+26.2 (`scripts/setup-deps.sh`) |
+| 26.4.1 | Fabric | Supported | Built against Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1 (`scripts/setup-deps.sh`) |
+| 26.3 | Fabric | Supported | Built against Fabric Loader 0.20.1 and Fabric API 0.170.0+26.3 (`scripts/setup-deps.sh`) |
+| 26.2 | Fabric | Supported | Built against Fabric Loader 0.20.1 and Fabric API 0.161.2+26.2 (`scripts/setup-deps.sh`) |
 | 1.21.x | Fabric | Supported | Declared in `fabric.mod.json` (`minecraft >=1.21`); requires Fabric API |
 
 ## Installation
 
-1. Download `slatechart-1.1.0.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slatechart) or [GitHub Releases](https://github.com/andreisugu/slatechart/releases).
+1. Download `slatechart-1.1.1.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slatechart) or [GitHub Releases](https://github.com/andreisugu/slatechart/releases).
 2. Drop the jar into your server's `mods/` directory.
 3. Make sure Fabric Loader (0.16+) and Fabric API are installed.
 4. Start your server. The web map will start automatically on port `8105`.
@@ -134,7 +135,7 @@ location / {
 ## Building from Source
 
 ### Prerequisites
-* JDK 25 or higher to build (the Minecraft 26.x dependency jars are Java 25 bytecode); the resulting mod jar runs on Java 21+
+* JDK 25 or higher to build (the Minecraft 26.x dependency jars are Java 25 bytecode). Use the Java runtime required by your server: Java 25 for 26.x and Java 21 for 1.21.x.
 
 ### Quick Build
 ```bash
@@ -147,7 +148,7 @@ chmod +x build.sh
 ./build.sh
 ```
 
-Compiled jar will be located at `slatechart-1.1.0.jar`.
+Compiled jar will be located at `slatechart-1.1.1.jar`.
 
 ## License
 

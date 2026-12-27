@@ -1,6 +1,7 @@
 package xyz.chaonius.webmap;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -9,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+
+import java.lang.reflect.Method;
 
 public class WebMapCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -74,7 +77,7 @@ public class WebMapCommand {
             .then(Commands.literal("render")
                 .requires(WebMapPermissions.require(WebMapPermissions.PERM_RENDER, PermissionLevel.GAMEMASTERS))
                 .executes(ctx -> executeRender(ctx.getSource(), 12))
-                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
+                .then(Commands.argument("radius", integerArgument(1, 64))
                     .executes(ctx -> {
                         int r = IntegerArgumentType.getInteger(ctx, "radius");
                         return executeRender(ctx.getSource(), r);
@@ -82,6 +85,18 @@ public class WebMapCommand {
                 )
             )
         );
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ArgumentType<Integer> integerArgument(int min, int max) {
+        try {
+            Class<?> argumentClass = Class.forName("net.minecraft.commands.arguments.IntegerArgument");
+            Method method = argumentClass.getMethod("integer", int.class, int.class);
+            return (ArgumentType<Integer>) method.invoke(null, min, max);
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // Minecraft versions before the wrapper use Brigadier's integer type directly.
+            return IntegerArgumentType.integer(min, max);
+        }
     }
 
     private static void sendHelp(CommandSourceStack source) {

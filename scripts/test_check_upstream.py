@@ -25,9 +25,9 @@ class UpstreamWatchTests(unittest.TestCase):
 
     def test_reads_the_checked_in_dependency_pins(self) -> None:
         pins = MOD.read_pins(ROOT)
-        self.assertEqual(pins.mc, "26.3")
-        self.assertEqual(pins.loader, "0.19.5")
-        self.assertEqual(pins.fabric_api, "0.161.0+26.3")
+        self.assertEqual(pins.mc, "26.4.1")
+        self.assertEqual(pins.loader, "0.20.1")
+        self.assertEqual(pins.fabric_api, "0.170.1+26.4.1")
         self.assertEqual(pins.floors["fabricloader"], ">=0.16.0")
 
     def test_prerelease_and_stable_minecraft_classification(self) -> None:

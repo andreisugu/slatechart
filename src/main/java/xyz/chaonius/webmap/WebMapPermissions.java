@@ -1,10 +1,14 @@
 package xyz.chaonius.webmap;
 
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.permissions.Permissions;
 
 import java.lang.reflect.Method;
 import java.util.function.Predicate;
@@ -45,8 +49,38 @@ public final class WebMapPermissions {
     private WebMapPermissions() {
     }
 
+    @SuppressWarnings("unchecked")
     public static Predicate<CommandSourceStack> require(String permission, PermissionLevel defaultLevel) {
-        return source -> check(source, permission, defaultLevel);
+        if (V1_PRESENT) {
+            try {
+                Method custom = PermissionPredicates.class.getMethod("custom", Predicate.class, boolean.class);
+                Predicate<PermissionContext> contextCheck = context -> {
+                    if (context == null) {
+                        return false;
+                    }
+                    CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+                    return source != null && check(source, permission, defaultLevel);
+                };
+                Object predicate = custom.invoke(null, contextCheck, defaultLevel == PermissionLevel.ALL);
+                return (Predicate<CommandSourceStack>) predicate;
+            } catch (Throwable ignored) {
+                // Older Fabric APIs do not have custom(); use their standard predicate next.
+            }
+            try {
+                Identifier id = permissionIdentifier(permission);
+                return (Predicate<CommandSourceStack>) (Object) PermissionPredicates.require(id, defaultLevel);
+            } catch (Throwable ignored) {
+                // Fall through to the vanilla provider check.
+            }
+        }
+        PermissionCheck check = switch (defaultLevel) {
+            case ALL -> PermissionCheck.AlwaysPass.INSTANCE;
+            case MODERATORS -> new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR);
+            case GAMEMASTERS -> new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
+            case ADMINS -> new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
+            case OWNERS -> new PermissionCheck.Require(Permissions.COMMANDS_OWNER);
+        };
+        return new PermissionProviderCheck<>(check);
     }
 
     public static boolean check(CommandSourceStack source, String permission, PermissionLevel defaultLevel) {
@@ -84,8 +118,7 @@ public final class WebMapPermissions {
         // 2. Check fabric-permission-api-v1 (Fabric API)
         if (V1_PRESENT) {
             try {
-                String path = permission.substring("slatechart.".length()).replace('.', '_');
-                Identifier id = Identifier.fromNamespaceAndPath("slatechart", path);
+                Identifier id = permissionIdentifier(permission);
                 Predicate<CommandSourceStack> pred = (Predicate<CommandSourceStack>) (Object) PermissionPredicates.require(id, defaultLevel);
                 return pred.test(source);
             } catch (Throwable ignored) {
@@ -96,6 +129,11 @@ public final class WebMapPermissions {
         return checkVanilla(source, defaultLevel);
     }
 
+    private static Identifier permissionIdentifier(String permission) {
+        String path = permission.substring("slatechart.".length()).replace('.', '_');
+        return Identifier.fromNamespaceAndPath("slatechart", path);
+    }
+
     public static boolean checkVanilla(CommandSourceStack source, PermissionLevel defaultLevel) {
         if (defaultLevel == PermissionLevel.ALL) {
             return true;
@@ -103,12 +141,19 @@ public final class WebMapPermissions {
         if (source.permissions() == null) {
             return false;
         }
+        return checkVanillaPermissions(source.permissions(), defaultLevel);
+    }
+
+    private static boolean checkVanillaPermissions(PermissionSet permissions, PermissionLevel defaultLevel) {
+        if (defaultLevel == PermissionLevel.ALL) {
+            return true;
+        }
         return switch (defaultLevel) {
             case ALL -> true;
-            case MODERATORS -> Commands.LEVEL_MODERATORS.check(source.permissions());
-            case GAMEMASTERS -> Commands.LEVEL_GAMEMASTERS.check(source.permissions());
-            case ADMINS -> Commands.LEVEL_ADMINS.check(source.permissions());
-            case OWNERS -> Commands.LEVEL_OWNERS.check(source.permissions());
+            case MODERATORS -> permissions.hasPermission(Permissions.COMMANDS_MODERATOR);
+            case GAMEMASTERS -> permissions.hasPermission(Permissions.COMMANDS_GAMEMASTER);
+            case ADMINS -> permissions.hasPermission(Permissions.COMMANDS_ADMIN);
+            case OWNERS -> permissions.hasPermission(Permissions.COMMANDS_OWNER);
         };
     }
 }

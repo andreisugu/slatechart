@@ -21,9 +21,9 @@ If neither CurseForge secret is present, the publishing step reports that it is 
 To preview the request without uploading:
 
 ```bash
-python3 scripts/publish-curseforge.py --version 1.1.0 --dry-run
+python3 scripts/publish-curseforge.py --version 1.1.1 --dry-run
 ```
 
-With `CURSEFORGE_TOKEN` and `CURSEFORGE_PROJECT_ID` exported, the same command also resolves the CurseForge game-version IDs without uploading. The default Minecraft version is `26.3`; repeat `--game-version <version>` to declare additional versions.
+With `CURSEFORGE_TOKEN` and `CURSEFORGE_PROJECT_ID` exported, the same command also resolves the CurseForge game-version IDs without uploading. The default Minecraft version is `26.4.1`; repeat `--game-version <version>` to declare additional versions.
 
 The CurseForge project logo is uploaded manually from `src/main/resources/assets/slatechart/icon.png`. The uploader sends the jar, changelog, compatibility metadata, and Fabric API dependency relation, not the logo.

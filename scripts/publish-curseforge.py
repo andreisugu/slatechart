@@ -28,8 +28,8 @@ from typing import Any
 
 API_BASE = "https://minecraft.curseforge.com/api"
 USER_AGENT = "github.com/andreisugu/slatechart (publish-curseforge.py)"
-DEFAULT_GAME_VERSION = "26.3"
-JAVA_VERSION = "21"
+DEFAULT_GAME_VERSION = "26.4.1"
+JAVA_VERSION = "25"
 VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,31}$")
 EXCLUDED_MC_TYPE_IDS = {1, 2, 615, 68441, 75208, 76994}
 

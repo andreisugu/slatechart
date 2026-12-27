@@ -4,7 +4,7 @@ Use this when `upstream-watch.yml` opens an `upstream-release` issue or when you
 
 ## Pins and coupled files
 
-- `scripts/setup-deps.sh` is the build-pin source for the default Minecraft server jar, Fabric Loader, and Fabric API presets.
+- `scripts/setup-deps.sh` is the build-pin source for the default Minecraft server jar, Fabric Loader, and Fabric API presets. It generates `libs/active.env`; do not edit that generated manifest, and use `./scripts/setup-deps.sh <version>` to switch presets.
 - `src/main/resources/fabric.mod.json` contains the mod's compatibility floor and release version.
 - Update `README.md` and `docs/STOREFRONT.md` in the same change when supported Minecraft, Loader, Java, commands, permissions, config, features, names, or URLs change.
 - `scripts/publish-curseforge.py` defaults to the current build Minecraft version; pass repeated `--game-version` options when a newly tested version should be declared on CurseForge.

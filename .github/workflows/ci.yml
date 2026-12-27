@@ -38,11 +38,13 @@ jobs:
       - name: Check shell scripts
         run: shellcheck build.sh release.sh scripts/*.sh
 
-      - name: Download build dependencies
-        run: ./scripts/setup-deps.sh
-
-      - name: Build the mod
-        run: ./build.sh
+      - name: Test supported Minecraft presets and build
+        run: |
+          set -euo pipefail
+          for version in 26.3 26.2 26.4.1; do
+            ./scripts/setup-deps.sh "$version"
+            ./build.sh
+          done
 
       - name: Verify the release artifact
         run: |
