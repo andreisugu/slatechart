@@ -45,16 +45,16 @@ public class HttpServerManager {
 
             httpServer.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
             httpServer.start();
-            System.out.println("[VanillaWebMap] High-Speed Binary Tile HTTP server listening on " + config.bindAddress + ":" + config.httpPort);
+            System.out.println("[SlateChart] High-Speed Binary Tile HTTP server listening on " + config.bindAddress + ":" + config.httpPort);
         } catch (IOException e) {
-            System.err.println("[VanillaWebMap-ERROR] Failed to start HTTP server: " + e.getMessage());
+            System.err.println("[SlateChart-ERROR] Failed to start HTTP server: " + e.getMessage());
         }
     }
 
     public void stop() {
         if (httpServer != null) {
             httpServer.stop(1);
-            System.out.println("[VanillaWebMap] Stopped HTTP server.");
+            System.out.println("[SlateChart] Stopped HTTP server.");
         }
     }
 
@@ -82,7 +82,7 @@ public class HttpServerManager {
 
     private void handlePlayers(HttpExchange exchange) throws IOException {
         JsonArray array = new JsonArray();
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (mod != null && mod.isPlayerHidden(player.getUUID())) {
                 continue;
@@ -213,10 +213,10 @@ public class HttpServerManager {
             path = "/index.html";
         }
 
-        String resourcePath = "/assets/vanilla-webmap/web" + path;
+        String resourcePath = "/assets/slatechart/web" + path;
         try (InputStream in = getClass().getResourceAsStream(resourcePath)) {
             if (in == null) {
-                try (InputStream indexIn = getClass().getResourceAsStream("/assets/vanilla-webmap/web/index.html")) {
+                try (InputStream indexIn = getClass().getResourceAsStream("/assets/slatechart/web/index.html")) {
                     if (indexIn != null) {
                         byte[] data = indexIn.readAllBytes();
                         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");

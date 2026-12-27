@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test and build SlateChart
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends shellcheck
+
+      - name: Check shell scripts
+        run: shellcheck build.sh release.sh scripts/*.sh
+
+      - name: Download build dependencies
+        run: ./scripts/setup-deps.sh
+
+      - name: Build the mod
+        run: ./build.sh
+
+      - name: Verify the release artifact
+        run: |
+          set -euo pipefail
+          jar_file=$(find . -maxdepth 1 -name 'slatechart-*.jar' -print -quit)
+          test -n "$jar_file"
+          jar tf "$jar_file" | grep -Fx 'fabric.mod.json'
+          jar tf "$jar_file" | grep -Fx 'assets/slatechart/icon.png'
+          javap -verbose -classpath bin xyz.chaonius.webmap.SlateChartMod | grep 'major version: 65'
+
+      - name: Upload build artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: slatechart-${{ github.ref_name }}
+          path: slatechart-*.jar
+          if-no-files-found: error
+          retention-days: 7

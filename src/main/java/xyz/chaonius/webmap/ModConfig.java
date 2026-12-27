@@ -13,10 +13,10 @@ import java.io.IOException;
 public class ModConfig {
     public static final int CURRENT_CONFIG_VERSION = 1;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File CONFIG_FILE = new File("config/vanilla-webmap.json");
+    private static final File CONFIG_FILE = new File("config/slatechart.json");
 
     public int configVersion = CURRENT_CONFIG_VERSION;
-    public String serverTitle = "Vanilla Web Map";
+    public String serverTitle = "SlateChart";
     public String serverIp = "play.myserver.com";
     public String headerLinkUrl = "";
     public int httpPort = 8105;
@@ -39,7 +39,7 @@ public class ModConfig {
         ModConfig config = new ModConfig();
         if (!CONFIG_FILE.exists()) {
             config.save();
-            System.out.println("[VanillaWebMap] Generated default configuration: " + CONFIG_FILE.getAbsolutePath());
+            System.out.println("[SlateChart] Generated default configuration: " + CONFIG_FILE.getAbsolutePath());
             return config;
         }
 
@@ -67,45 +67,77 @@ public class ModConfig {
             config.lastModified = CONFIG_FILE.lastModified();
 
             if (fileVersion < CURRENT_CONFIG_VERSION) {
-                System.out.println("[VanillaWebMap] Migrating config from v" + fileVersion + " -> v" + CURRENT_CONFIG_VERSION);
+                System.out.println("[SlateChart] Migrating config from v" + fileVersion + " -> v" + CURRENT_CONFIG_VERSION);
                 config.configVersion = CURRENT_CONFIG_VERSION;
                 config.save();
             } else {
-                System.out.println("[VanillaWebMap] Loaded config (v" + config.configVersion + ") [Title: " + config.serverTitle + ", Port: " + config.httpPort + ", RateLimit: " + config.maxBackgroundTilesPerSecond + "/s]");
+                System.out.println("[SlateChart] Loaded config (v" + config.configVersion + ") [Title: " + config.serverTitle + ", Port: " + config.httpPort + ", RateLimit: " + config.maxBackgroundTilesPerSecond + "/s]");
             }
         } catch (Exception e) {
-            System.err.println("[VanillaWebMap-ERROR] Failed reading config, falling back to defaults: " + e.getMessage());
+            System.err.println("[SlateChart-ERROR] Failed reading config, falling back to defaults: " + e.getMessage());
             config.save();
         }
 
         return config;
     }
 
+    /**
+     * Hot-reloadable keys, shared by the tick watcher ({@link #checkAndReload()}) and
+     * {@link #forceReload()}. Restart-only keys (http_port, bind_address,
+     * tile_cache_directory) are deliberately not applied here.
+     */
+    private void applyHotReloadableKeys(JsonObject json) {
+        if (json.has("server_title")) this.serverTitle = json.get("server_title").getAsString();
+        if (json.has("server_ip")) this.serverIp = json.get("server_ip").getAsString();
+        if (json.has("header_link_url")) this.headerLinkUrl = json.get("header_link_url").getAsString();
+        if (json.has("max_background_tiles_per_second")) this.maxBackgroundTilesPerSecond = json.get("max_background_tiles_per_second").getAsInt();
+        if (json.has("pause_on_low_tps")) this.pauseOnLowTps = json.get("pause_on_low_tps").getAsBoolean();
+        if (json.has("max_mspt_threshold")) this.maxMsptThreshold = json.get("max_mspt_threshold").getAsFloat();
+        if (json.has("show_player_health")) this.showPlayerHealth = json.get("show_player_health").getAsBoolean();
+        if (json.has("show_coordinates")) this.showCoordinates = json.get("show_coordinates").getAsBoolean();
+        if (json.has("hide_spectators")) this.hideSpectators = json.get("hide_spectators").getAsBoolean();
+        if (json.has("hide_invisible")) this.hideInvisible = json.get("hide_invisible").getAsBoolean();
+        if (json.has("debug_logging")) this.debugLogging = json.get("debug_logging").getAsBoolean();
+        if (json.has("scan_radius")) this.scanRadius = json.get("scan_radius").getAsInt();
+        if (json.has("scan_interval_ticks")) this.scanIntervalTicks = json.get("scan_interval_ticks").getAsInt();
+    }
+
+    /**
+     * Re-reads the config file, applies the hot-reloadable keys, and advances the mtime
+     * baseline. On failure the previous values are kept; the baseline is advanced anyway
+     * so a persistently broken file is not re-logged on every watcher tick.
+     *
+     * @return true if the file was parsed and applied, false otherwise
+     */
+    private boolean reloadFromFile() {
+        try (FileReader reader = new FileReader(CONFIG_FILE)) {
+            JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+            applyHotReloadableKeys(json);
+            this.lastModified = CONFIG_FILE.lastModified();
+            System.out.println("[SlateChart] Live config reload complete [Title: " + this.serverTitle + ", RateLimit: " + this.maxBackgroundTilesPerSecond + "/s]");
+            return true;
+        } catch (Exception e) {
+            System.err.println("[SlateChart-ERROR] Error reloading config, keeping previous values: " + e.getMessage());
+            this.lastModified = CONFIG_FILE.lastModified();
+            return false;
+        }
+    }
+
     public void checkAndReload() {
         if (CONFIG_FILE.exists() && CONFIG_FILE.lastModified() > lastModified) {
-            System.out.println("[VanillaWebMap] Detected modification in " + CONFIG_FILE.getName() + ", reloading settings live...");
-            try (FileReader reader = new FileReader(CONFIG_FILE)) {
-                JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-                if (json.has("server_title")) this.serverTitle = json.get("server_title").getAsString();
-                if (json.has("server_ip")) this.serverIp = json.get("server_ip").getAsString();
-                if (json.has("header_link_url")) this.headerLinkUrl = json.get("header_link_url").getAsString();
-                if (json.has("max_background_tiles_per_second")) this.maxBackgroundTilesPerSecond = json.get("max_background_tiles_per_second").getAsInt();
-                if (json.has("pause_on_low_tps")) this.pauseOnLowTps = json.get("pause_on_low_tps").getAsBoolean();
-                if (json.has("max_mspt_threshold")) this.maxMsptThreshold = json.get("max_mspt_threshold").getAsFloat();
-                if (json.has("show_player_health")) this.showPlayerHealth = json.get("show_player_health").getAsBoolean();
-                if (json.has("show_coordinates")) this.showCoordinates = json.get("show_coordinates").getAsBoolean();
-                if (json.has("hide_spectators")) this.hideSpectators = json.get("hide_spectators").getAsBoolean();
-                if (json.has("hide_invisible")) this.hideInvisible = json.get("hide_invisible").getAsBoolean();
-                if (json.has("debug_logging")) this.debugLogging = json.get("debug_logging").getAsBoolean();
-                if (json.has("scan_radius")) this.scanRadius = json.get("scan_radius").getAsInt();
-                if (json.has("scan_interval_ticks")) this.scanIntervalTicks = json.get("scan_interval_ticks").getAsInt();
-
-                this.lastModified = CONFIG_FILE.lastModified();
-                System.out.println("[VanillaWebMap] Live config reload complete [Title: " + this.serverTitle + ", RateLimit: " + this.maxBackgroundTilesPerSecond + "/s]");
-            } catch (Exception e) {
-                System.err.println("[VanillaWebMap-ERROR] Error reloading config: " + e.getMessage());
-            }
+            System.out.println("[SlateChart] Detected modification in " + CONFIG_FILE.getName() + ", reloading settings live...");
+            reloadFromFile();
         }
+    }
+
+    /**
+     * Unconditionally re-reads the config file. Used by /webmap reload, where the mtime
+     * gate in {@link #checkAndReload()} would otherwise make the command a silent no-op.
+     *
+     * @return true if the config was reloaded, false if the file is missing or unparseable
+     */
+    public boolean forceReload() {
+        return reloadFromFile();
     }
 
     public void save() {
@@ -139,7 +171,7 @@ public class ModConfig {
             }
             this.lastModified = CONFIG_FILE.lastModified();
         } catch (IOException e) {
-            System.err.println("[VanillaWebMap-ERROR] Failed writing config file: " + e.getMessage());
+            System.err.println("[SlateChart-ERROR] Failed writing config file: " + e.getMessage());
         }
     }
 }

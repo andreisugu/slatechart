@@ -7,52 +7,109 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0)'
+        description: 'Existing release tag (for example v1.1.0)'
         required: true
-        default: 'v1.0.0'
+        type: string
+        default: 'v1.1.0'
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Build & Release
+    name: Build and publish SlateChart
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
-      - name: Checkout Code
+      - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Resolve and validate release tag
+        id: vars
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag '$TAG'; expected vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '25'
 
-      - name: Setup Build Dependencies
-        run: |
-          chmod +x scripts/setup-deps.sh
-          ./scripts/setup-deps.sh
+      - name: Setup build dependencies
+        run: ./scripts/setup-deps.sh
 
-      - name: Build Mod JAR
-        run: |
-          chmod +x build.sh
-          ./build.sh
+      - name: Build mod jar
+        run: ./build.sh
 
-      - name: Resolve Release Tag
-        id: vars
+      - name: Verify release jar and metadata
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
 
-      - name: Publish GitHub Release
+          version = os.environ["VERSION"]
+          jar = Path(f"slatechart-{version}.jar")
+          if not jar.is_file():
+              raise SystemExit(f"missing release jar: {jar}")
+          metadata = json.loads(Path("src/main/resources/fabric.mod.json").read_text())
+          if metadata.get("version") != version:
+              raise SystemExit(
+                  f"tag version {version} does not match fabric.mod.json {metadata.get('version')}"
+              )
+          print(f"verified {jar} and fabric.mod.json version {version}")
+          PY
+          jar tf "slatechart-${VERSION}.jar" | grep -Fx 'assets/slatechart/icon.png'
+
+      - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.vars.outputs.tag }}
-          name: VanillaWebMap ${{ steps.vars.outputs.tag }} - High-Speed Zero-Lag Fabric Web Map
-          files: vanilla-webmap-*.jar
+          name: SlateChart ${{ steps.vars.outputs.tag }} - Live 2D Web Map for Fabric
+          files: slatechart-${{ steps.vars.outputs.version }}.jar
           generate_release_notes: true
           draft: false
           prerelease: false
+
+      - name: Publish to CurseForge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CURSEFORGE_TOKEN:-}" && -z "${CURSEFORGE_PROJECT_ID:-}" ]]; then
+            echo "Skipping CurseForge publish: repository secrets are not configured."
+            exit 0
+          fi
+          if [[ -z "${CURSEFORGE_TOKEN:-}" || -z "${CURSEFORGE_PROJECT_ID:-}" ]]; then
+            echo "::error::Both CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID must be configured."
+            exit 1
+          fi
+          gh release view "$TAG" --json body --jq '.body' > curseforge-changelog.md
+          python3 scripts/publish-curseforge.py \
+            --project-id "$CURSEFORGE_PROJECT_ID" \
+            --version "$VERSION" \
+            --jar "slatechart-${VERSION}.jar" \
+            --changelog curseforge-changelog.md

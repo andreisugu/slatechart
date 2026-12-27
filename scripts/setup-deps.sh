@@ -6,7 +6,7 @@ cd "$SCRIPT_DIR"
 
 MC_VERSION="${1:-26.3}"
 
-echo "📥 Setting up VanillaWebMap dependencies for Minecraft ${MC_VERSION}..."
+echo "📥 Setting up SlateChart dependencies for Minecraft ${MC_VERSION}..."
 mkdir -p libs
 
 if [ "$MC_VERSION" = "26.3" ]; then

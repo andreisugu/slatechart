@@ -53,7 +53,7 @@ sed -i -E "s/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]+\"/\"version\": \"${NEW
 
 # Update README.md jar reference
 if [ -f "$README" ]; then
-    sed -i -E "s/vanilla-webmap-[0-9]+\.[0-9]+\.[0-9]+\.jar/vanilla-webmap-${NEW_VERSION}.jar/g" "$README"
+    sed -i -E "s/slatechart-[0-9]+\.[0-9]+\.[0-9]+\.jar/slatechart-${NEW_VERSION}.jar/g" "$README"
 fi
 
 # Rebuild mod jar
@@ -62,8 +62,8 @@ fi
 # Copy to Desktop if Desktop exists
 DESKTOP_DIR="/home/restless/Desktop"
 if [ -d "$DESKTOP_DIR" ]; then
-    cp "vanilla-webmap-${NEW_VERSION}.jar" "$DESKTOP_DIR/"
-    echo "📋 Copied vanilla-webmap-${NEW_VERSION}.jar to Desktop."
+    cp "slatechart-${NEW_VERSION}.jar" "$DESKTOP_DIR/"
+    echo "📋 Copied slatechart-${NEW_VERSION}.jar to Desktop."
 fi
 
 echo ""

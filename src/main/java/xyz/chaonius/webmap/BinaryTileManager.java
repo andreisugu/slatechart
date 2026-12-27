@@ -82,7 +82,7 @@ public class BinaryTileManager {
                     File dest = new File(overworldDir, f.getName());
                     Files.move(f.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 }
-                System.out.println("[VanillaWebMap] Migrated " + rootFiles.length + " legacy tiles into overworld cache.");
+                System.out.println("[SlateChart] Migrated " + rootFiles.length + " legacy tiles into overworld cache.");
             }
 
             // 2. Load disk tiles for all dimensions
@@ -123,9 +123,9 @@ public class BinaryTileManager {
                     }
                 }
             }
-            System.out.println("[VanillaWebMap] Initialized with " + totalTiles + " multi-dimension .vmap tiles across " + SUPPORTED_DIMS.length + " dimensions.");
+            System.out.println("[SlateChart] Initialized with " + totalTiles + " multi-dimension .vmap tiles across " + SUPPORTED_DIMS.length + " dimensions.");
         } catch (Exception e) {
-            System.err.println("[VanillaWebMap-ERROR] Error loading existing multi-dimension tiles: " + e.getMessage());
+            System.err.println("[SlateChart-ERROR] Error loading existing multi-dimension tiles: " + e.getMessage());
         }
     }
 
@@ -182,7 +182,7 @@ public class BinaryTileManager {
                 for (File f : files) f.delete();
             }
         }
-        System.out.println("[VanillaWebMap] Cleared all multi-dimension cached tiles.");
+        System.out.println("[SlateChart] Cleared all multi-dimension cached tiles.");
     }
 
     public void onChunkLoad(ServerLevel level, LevelChunk chunk) {

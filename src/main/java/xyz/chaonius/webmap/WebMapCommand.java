@@ -44,23 +44,29 @@ public class WebMapCommand {
             .then(Commands.literal("reload")
                 .requires(WebMapPermissions.require(WebMapPermissions.PERM_RELOAD, PermissionLevel.GAMEMASTERS))
                 .executes(ctx -> {
-                    VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
-                    if (mod != null && mod.getConfig() != null) {
-                        mod.getConfig().loadOrCreate();
+                    SlateChartMod mod = SlateChartMod.getInstance();
+                    if (mod == null || mod.getConfig() == null) {
+                        ctx.getSource().sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
+                        return 0;
                     }
-                    ctx.getSource().sendSuccess(() -> Component.literal("§a[VanillaWebMap] Config reloaded successfully!"), true);
+                    // forceReload(): checkAndReload() is mtime-gated and would be a silent no-op here
+                    if (mod.getConfig().forceReload()) {
+                        ctx.getSource().sendSuccess(() -> Component.literal("§a[SlateChart] Config reloaded. http_port, bind_address and tile_cache_directory require a restart."), true);
+                    } else {
+                        ctx.getSource().sendFailure(Component.literal("§c[SlateChart] Config file could not be read or parsed; previous values kept. See server log."));
+                    }
                     return 1;
                 })
             )
             .then(Commands.literal("clear")
                 .requires(WebMapPermissions.require(WebMapPermissions.PERM_CLEAR, PermissionLevel.GAMEMASTERS))
                 .executes(ctx -> {
-                    VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+                    SlateChartMod mod = SlateChartMod.getInstance();
                     if (mod != null && mod.getServerManager() != null) {
                         mod.getServerManager().getTileManager().clearCache();
-                        ctx.getSource().sendSuccess(() -> Component.literal("§a[VanillaWebMap] Tile cache cleared across all dimensions!"), true);
+                        ctx.getSource().sendSuccess(() -> Component.literal("§a[SlateChart] Tile cache cleared across all dimensions!"), true);
                     } else {
-                        ctx.getSource().sendFailure(Component.literal("§c[VanillaWebMap] Server manager not ready yet."));
+                        ctx.getSource().sendFailure(Component.literal("§c[SlateChart] Server manager not ready yet."));
                     }
                     return 1;
                 })
@@ -79,7 +85,7 @@ public class WebMapCommand {
     }
 
     private static void sendHelp(CommandSourceStack source) {
-        StringBuilder sb = new StringBuilder("§6=== §eVanillaWebMap Commands §6===\n");
+        StringBuilder sb = new StringBuilder("§6=== §eSlateChart Commands §6===\n");
         boolean any = false;
 
         if (WebMapPermissions.check(source, WebMapPermissions.PERM_STATUS, PermissionLevel.ALL)) {
@@ -99,7 +105,7 @@ public class WebMapCommand {
             any = true;
         }
         if (WebMapPermissions.check(source, WebMapPermissions.PERM_RELOAD, PermissionLevel.GAMEMASTERS)) {
-            sb.append("§e/webmap reload §7- Reload vanilla-webmap.json configuration\n");
+            sb.append("§e/webmap reload §7- Reload slatechart.json configuration\n");
             any = true;
         }
         if (WebMapPermissions.check(source, WebMapPermissions.PERM_CLEAR, PermissionLevel.GAMEMASTERS)) {
@@ -108,7 +114,7 @@ public class WebMapCommand {
         }
 
         if (!any) {
-            sb.append("§7You do not have permission to execute any VanillaWebMap commands.\n");
+            sb.append("§7You do not have permission to execute any SlateChart commands.\n");
         }
 
         String result = sb.toString().trim();
@@ -116,9 +122,9 @@ public class WebMapCommand {
     }
 
     private static void sendStatus(CommandSourceStack source) {
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null || mod.getServerManager() == null || mod.getConfig() == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Mod is not fully initialized yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
             return;
         }
 
@@ -140,7 +146,7 @@ public class WebMapCommand {
         }
 
         source.sendSuccess(() -> Component.literal(
-                "§6=== §eVanillaWebMap Status §6===\n" +
+                "§6=== §eSlateChart Status §6===\n" +
                 "§7• §fHTTP Server: §a" + config.bindAddress + ":" + config.httpPort + " §7(Online)\n" +
                 "§7• §fOnline Players Tracked: §e" + onlinePlayers + "\n" +
                 "§7• §fExplored Tiles: §a" + overworldTiles + " §7(Overworld) | §c" + netherTiles + " §7(Nether) | §d" + endTiles + " §7(End)\n" +
@@ -150,70 +156,70 @@ public class WebMapCommand {
 
     private static int executeHideSelf(CommandSourceStack source) {
         if (!(source.getEntity() instanceof ServerPlayer player)) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Must specify a player: /webmap hide <player>"));
+            source.sendFailure(Component.literal("§c[SlateChart] Must specify a player: /webmap hide <player>"));
             return 0;
         }
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Mod is not fully initialized yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
             return 0;
         }
         if (mod.isPlayerHidden(player.getUUID())) {
-            source.sendSuccess(() -> Component.literal("§e[VanillaWebMap] You are already hidden from the web map."), false);
+            source.sendSuccess(() -> Component.literal("§e[SlateChart] You are already hidden from the web map."), false);
             return 1;
         }
         mod.setPlayerHidden(player.getUUID(), true);
-        source.sendSuccess(() -> Component.literal("§a[VanillaWebMap] You are now hidden from the live web map."), false);
+        source.sendSuccess(() -> Component.literal("§a[SlateChart] You are now hidden from the live web map."), false);
         return 1;
     }
 
     private static int executeShowSelf(CommandSourceStack source) {
         if (!(source.getEntity() instanceof ServerPlayer player)) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Must specify a player: /webmap show <player>"));
+            source.sendFailure(Component.literal("§c[SlateChart] Must specify a player: /webmap show <player>"));
             return 0;
         }
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Mod is not fully initialized yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
             return 0;
         }
         if (!mod.isPlayerHidden(player.getUUID())) {
-            source.sendSuccess(() -> Component.literal("§e[VanillaWebMap] You are already visible on the web map."), false);
+            source.sendSuccess(() -> Component.literal("§e[SlateChart] You are already visible on the web map."), false);
             return 1;
         }
         mod.setPlayerHidden(player.getUUID(), false);
-        source.sendSuccess(() -> Component.literal("§a[VanillaWebMap] You are now visible on the live web map."), false);
+        source.sendSuccess(() -> Component.literal("§a[SlateChart] You are now visible on the live web map."), false);
         return 1;
     }
 
     private static int executeHideOther(CommandSourceStack source, ServerPlayer target) {
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Mod is not fully initialized yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
             return 0;
         }
         mod.setPlayerHidden(target.getUUID(), true);
-        source.sendSuccess(() -> Component.literal("§a[VanillaWebMap] " + target.getScoreboardName() + " is now hidden from the web map."), true);
-        target.sendSystemMessage(Component.literal("§7[VanillaWebMap] You have been hidden from the web map by an administrator."));
+        source.sendSuccess(() -> Component.literal("§a[SlateChart] " + target.getScoreboardName() + " is now hidden from the web map."), true);
+        target.sendSystemMessage(Component.literal("§7[SlateChart] You have been hidden from the web map by an administrator."));
         return 1;
     }
 
     private static int executeShowOther(CommandSourceStack source, ServerPlayer target) {
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Mod is not fully initialized yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Mod is not fully initialized yet."));
             return 0;
         }
         mod.setPlayerHidden(target.getUUID(), false);
-        source.sendSuccess(() -> Component.literal("§a[VanillaWebMap] " + target.getScoreboardName() + " is now visible on the web map."), true);
-        target.sendSystemMessage(Component.literal("§7[VanillaWebMap] You are now visible on the web map."));
+        source.sendSuccess(() -> Component.literal("§a[SlateChart] " + target.getScoreboardName() + " is now visible on the web map."), true);
+        target.sendSystemMessage(Component.literal("§7[SlateChart] You are now visible on the web map."));
         return 1;
     }
 
     private static int executeRender(CommandSourceStack source, int radius) {
-        VanillaWebMapMod mod = VanillaWebMapMod.getInstance();
+        SlateChartMod mod = SlateChartMod.getInstance();
         if (mod == null || mod.getServerManager() == null) {
-            source.sendFailure(Component.literal("§c[VanillaWebMap] Server manager not ready yet."));
+            source.sendFailure(Component.literal("§c[SlateChart] Server manager not ready yet."));
             return 0;
         }
 
@@ -229,13 +235,13 @@ public class WebMapCommand {
         final int cx = centerX;
         final int cz = centerZ;
         final String dimName = BinaryTileManager.normalizeDim(level.dimension().identifier().toString());
-        source.sendSuccess(() -> Component.literal("§e[VanillaWebMap] Scanning and rendering radius " + radius + " chunks around [" + cx + ", " + cz + "] in §6" + dimName + "§e..."), true);
+        source.sendSuccess(() -> Component.literal("§e[SlateChart] Scanning and rendering radius " + radius + " chunks around [" + cx + ", " + cz + "] in §6" + dimName + "§e..."), true);
 
         long start = System.currentTimeMillis();
         int count = serverManager.getTileManager().forceRenderRadius(level, cx, cz, radius);
         long elapsed = System.currentTimeMillis() - start;
 
-        source.sendSuccess(() -> Component.literal("§a[VanillaWebMap] Render complete! Cached " + count + " chunks in " + elapsed + "ms!"), true);
+        source.sendSuccess(() -> Component.literal("§a[SlateChart] Render complete! Cached " + count + " chunks in " + elapsed + "ms!"), true);
         return count;
     }
 }

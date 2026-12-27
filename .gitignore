@@ -7,6 +7,8 @@ libs/
 # Cache & logs
 *.log
 *.tmp
+__pycache__/
+*.pyc
 world_webmap_cache/
 webmap_cache/
 

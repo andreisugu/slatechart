@@ -6,14 +6,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-public class VanillaWebMapMod implements DedicatedServerModInitializer {
-    public static final String MOD_ID = "vanilla-webmap";
-    private static VanillaWebMapMod INSTANCE;
+public class SlateChartMod implements DedicatedServerModInitializer {
+    public static final String MOD_ID = "slatechart";
+    private static SlateChartMod INSTANCE;
     private ModConfig config;
     private HttpServerManager serverManager;
     private int tickCounter = 0;
 
-    public static VanillaWebMapMod getInstance() {
+    public static SlateChartMod getInstance() {
         return INSTANCE;
     }
 
@@ -42,7 +42,7 @@ public class VanillaWebMapMod implements DedicatedServerModInitializer {
     @Override
     public void onInitializeServer() {
         INSTANCE = this;
-        System.out.println("[VanillaWebMap] Initializing Multi-Dimension 8-Bit Vanilla Map Fabric Mod...");
+        System.out.println("[SlateChart] Initializing Multi-Dimension 8-Bit Map Fabric Mod...");
         this.config = ModConfig.loadOrCreate();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
