@@ -27,6 +27,20 @@ Because all map rendering happens on the player's browser GPU rather than the se
 
 This mod is purely server-side. Players joining your server do not need to install anything on their client—they just open a web link in their browser.
 
+## Screenshots
+
+### Overworld
+![SlateChart Overworld](docs/screenshots/slatechart-overworld.png)
+
+### Nether
+![SlateChart Nether](docs/screenshots/slatechart-nether.png)
+
+### The End
+![SlateChart The End](docs/screenshots/slatechart-the-end.png)
+
+### Live players
+![SlateChart live players](docs/screenshots/slatechart-players.png)
+
 ## Features
 
 * **Familiar Map Colors:** Renders terrain using vanilla Minecraft map colors and palettes.

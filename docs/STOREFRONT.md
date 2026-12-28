@@ -10,6 +10,20 @@ CurseForge: https://www.curseforge.com/minecraft/mc-mods/slatechart
 
 Thank you for checking out the mod!
 
+## Screenshots
+
+### Overworld
+![SlateChart Overworld](https://raw.githubusercontent.com/andreisugu/slatechart/main/docs/screenshots/slatechart-overworld.png)
+
+### Nether
+![SlateChart Nether](https://raw.githubusercontent.com/andreisugu/slatechart/main/docs/screenshots/slatechart-nether.png)
+
+### The End
+![SlateChart The End](https://raw.githubusercontent.com/andreisugu/slatechart/main/docs/screenshots/slatechart-the-end.png)
+
+### Live players
+![SlateChart live players](https://raw.githubusercontent.com/andreisugu/slatechart/main/docs/screenshots/slatechart-players.png)
+
 ## Features
 
 * **Familiar Map Colors:** Renders terrain using vanilla Minecraft map colors and palettes (one byte per surface column: top-down map color plus shading).
