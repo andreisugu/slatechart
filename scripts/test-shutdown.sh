@@ -23,7 +23,11 @@ else
     FABRIC_MODULES_DIR="libs/fabric-modules"
 fi
 
-TEST_BIN=$(mktemp -d /tmp/opencode/slatechart-shutdown-test-classes.XXXXXX)
+TEST_PARENT="${TMPDIR:-/tmp}"
+if [ -d /tmp/opencode ]; then
+    TEST_PARENT=/tmp/opencode
+fi
+TEST_BIN=$(mktemp -d "$TEST_PARENT/slatechart-shutdown-test-classes.XXXXXX")
 trap 'rm -rf "$TEST_BIN"' EXIT
 CP="bin:${SERVER_JAR}:${LOADER_JAR}:${FABRIC_MODULES_DIR}/*:${MC_LIBS_DIR}/*"
 javac --release 21 -cp "$CP" -d "$TEST_BIN" \
