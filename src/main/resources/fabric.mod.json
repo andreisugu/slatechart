@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "slatechart",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "SlateChart",
   "description": "A fast, lightweight live 2D web map for Fabric servers with real-time player tracking.",
   "authors": [

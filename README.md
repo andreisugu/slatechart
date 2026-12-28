@@ -46,6 +46,7 @@ This mod is purely server-side. Players joining your server do not need to insta
 * **Familiar Map Colors:** Renders terrain using vanilla Minecraft map colors and palettes.
 * **Low Server Overhead:** Captures block palettes in memory during chunk load events and serves them straight from RAM.
 * **Shutdown-Safe Tile Writes:** Flushes pending tile writes during server shutdown and handles late chunk-unload saves without rejected executor tasks.
+* **Cross-Version Command Compatibility:** Registers `/webmap` commands on Minecraft 26.3 and 26.4.1 with version-specific entity argument handling.
 * **Live Player Tracking:** Shows player positions in real time with direction markers, custom nametags, and dimension indicators.
 * **Follow Player Mode:** Clicking a player in the sidebar automatically locks the camera to follow their movement across dimensions.
 * **Full Multi-Dimension Support:** View the Overworld, The Nether (with cavern roof culling so lava lakes and fortresses are visible), and The End.
@@ -67,7 +68,7 @@ This mod is purely server-side. Players joining your server do not need to insta
 
 ## Installation
 
-1. Download `slatechart-1.2.0.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slatechart) or [GitHub Releases](https://github.com/andreisugu/slatechart/releases).
+1. Download `slatechart-1.2.1.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slatechart) or [GitHub Releases](https://github.com/andreisugu/slatechart/releases).
 2. Drop the jar into your server's `mods/` directory.
 3. Make sure Fabric Loader (0.16+) and Fabric API are installed.
 4. Start your server. The web map will start automatically on port `8105`.
@@ -163,7 +164,7 @@ chmod +x build.sh
 ./build.sh
 ```
 
-Compiled jar will be located at `slatechart-1.2.0.jar`.
+Compiled jar will be located at `slatechart-1.2.1.jar`.
 
 ## License
 

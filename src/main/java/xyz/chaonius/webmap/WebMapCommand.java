@@ -31,7 +31,7 @@ public class WebMapCommand {
             .then(Commands.literal("hide")
                 .requires(WebMapPermissions.require(WebMapPermissions.PERM_HIDE, PermissionLevel.ALL))
                 .executes(ctx -> executeHideSelf(ctx.getSource()))
-                .then(Commands.argument("target", EntityArgument.player())
+                .then(Commands.argument("target", entityArgument("player"))
                     .requires(WebMapPermissions.require(WebMapPermissions.PERM_HIDE_OTHERS, PermissionLevel.GAMEMASTERS))
                     .executes(ctx -> executeHideOther(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))
                 )
@@ -39,7 +39,7 @@ public class WebMapCommand {
             .then(Commands.literal("show")
                 .requires(WebMapPermissions.require(WebMapPermissions.PERM_SHOW, PermissionLevel.ALL))
                 .executes(ctx -> executeShowSelf(ctx.getSource()))
-                .then(Commands.argument("target", EntityArgument.player())
+                .then(Commands.argument("target", entityArgument("player"))
                     .requires(WebMapPermissions.require(WebMapPermissions.PERM_SHOW_OTHERS, PermissionLevel.GAMEMASTERS))
                     .executes(ctx -> executeShowOther(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))
                 )
@@ -85,6 +85,17 @@ public class WebMapCommand {
                 )
             )
         );
+    }
+
+    private static ArgumentType<?> entityArgument(String methodName) {
+        try {
+            // player(), entities(), and players() have different return descriptors
+            // between Minecraft 26.3 and 26.4.1, so invoke them reflectively.
+            Method method = EntityArgument.class.getMethod(methodName);
+            return (ArgumentType<?>) method.invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalStateException("Unable to create entity argument using " + methodName, e);
+        }
     }
 
     @SuppressWarnings("unchecked")

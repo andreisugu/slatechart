@@ -58,6 +58,9 @@ jobs:
       - name: Run shutdown regression test
         run: bash scripts/test-shutdown.sh
 
+      - name: Run command compatibility test
+        run: bash scripts/test-command-compatibility.sh
+
       - name: Upload build artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
