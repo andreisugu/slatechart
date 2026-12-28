@@ -21,7 +21,7 @@ If neither CurseForge secret is present, the publishing step reports that it is 
 To preview the request without uploading:
 
 ```bash
-python3 scripts/publish-curseforge.py --version 1.1.1 --dry-run
+python3 scripts/publish-curseforge.py --version 1.2.0 --dry-run
 ```
 
 With `CURSEFORGE_TOKEN` and `CURSEFORGE_PROJECT_ID` exported, the same command also resolves the CurseForge game-version IDs without uploading. The default Minecraft version is `26.4.1`; repeat `--game-version <version>` to declare additional versions.

@@ -28,6 +28,7 @@ Thank you for checking out the mod!
 
 * **Familiar Map Colors:** Renders terrain using vanilla Minecraft map colors and palettes (one byte per surface column: top-down map color plus shading).
 * **Low Server Overhead:** Captures compact binary tiles in memory as chunks load and serves them straight from RAM. No PNG rasterization or raytracing on the server.
+* **Shutdown-Safe Tile Writes:** Flushes pending tile writes during server shutdown and handles late chunk-unload saves without rejected executor tasks.
 * **Live Player Tracking:** Shows player positions in real time with heading arrows, nametag pills, and dimension tags, plus a sidebar player list with coordinates.
 * **Follow Player Mode:** Clicking a player in the sidebar locks the camera to follow their movement, including across dimensions. Panning manually disengages follow mode.
 * **Full Multi-Dimension Support:** View the Overworld, The Nether (a cavern floor scanner bores through the solid ceiling so lava oceans and cavern floors are visible), and The End.
