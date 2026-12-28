@@ -4,6 +4,16 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+ensure_server() {
+    local mc_version="$1"
+    if [ ! -f "libs/server-${mc_version}.jar" ] || [ ! -d "libs/mc-libs-${mc_version}" ]; then
+        ./scripts/setup-deps.sh "$mc_version"
+    fi
+}
+
+ensure_server '26.3'
+ensure_server '26.4.1'
+
 ensure_fapi() {
     local version="$1"
     if [ -f "libs/fabric-api-${version}.jar" ] && [ -d "libs/fabric-modules-${version}" ]; then
