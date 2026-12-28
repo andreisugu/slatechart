@@ -55,6 +55,9 @@ jobs:
           jar tf "$jar_file" | grep -Fx 'assets/slatechart/icon.png'
           javap -verbose -classpath bin xyz.chaonius.webmap.SlateChartMod | grep 'major version: 65'
 
+      - name: Run shutdown regression test
+        run: bash scripts/test-shutdown.sh
+
       - name: Upload build artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4

@@ -23,6 +23,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BinaryTileManager {
@@ -34,6 +36,7 @@ public class BinaryTileManager {
     private final Map<String, Set<String>> knownDiskTiles = new ConcurrentHashMap<>();
     private final Map<String, Map<String, AtomicInteger>> regionVersions = new ConcurrentHashMap<>();
     private final ExecutorService asyncDiskWriter = Executors.newSingleThreadExecutor();
+    private final Object diskWriteLock = new Object();
 
     public static final String[] SUPPORTED_DIMS = new String[]{"overworld", "the_nether", "the_end"};
 
@@ -60,6 +63,14 @@ public class BinaryTileManager {
 
     public void stop() {
         asyncDiskWriter.shutdown();
+        try {
+            if (!asyncDiskWriter.awaitTermination(30, TimeUnit.SECONDS)) {
+                System.err.println("[SlateChart] Timed out waiting for tile disk writes to finish.");
+            }
+        } catch (InterruptedException e) {
+            asyncDiskWriter.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     public static String normalizeDim(String raw) {
@@ -505,12 +516,27 @@ public class BinaryTileManager {
         versions.computeIfAbsent(regKey, k -> new AtomicInteger()).incrementAndGet();
 
         final String finalDim = dim;
-        asyncDiskWriter.submit(() -> {
+        Runnable writeTask = () -> {
             File file = new File(new File(baseTilesDir, finalDim), key + ".vmap");
-            try (FileOutputStream fos = new FileOutputStream(file)) {
-                fos.write(data);
-            } catch (IOException ignored) {}
-        });
+            synchronized (diskWriteLock) {
+                try (FileOutputStream fos = new FileOutputStream(file)) {
+                    fos.write(data);
+                } catch (IOException e) {
+                    System.err.println("[SlateChart-ERROR] Failed to write tile " + file + ": " + e.getMessage());
+                }
+            }
+        };
+        if (asyncDiskWriter.isShutdown()) {
+            // A late chunk-unload save must not be rejected after shutdown.
+            writeTask.run();
+        } else {
+            try {
+                asyncDiskWriter.submit(writeTask);
+            } catch (RejectedExecutionException e) {
+                // The shutdown race is handled by flushing this write inline.
+                writeTask.run();
+            }
+        }
     }
 
     public String getExploredIndexJson(String dim) {

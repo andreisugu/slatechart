@@ -91,8 +91,15 @@ public class SlateChartMod implements DedicatedServerModInitializer {
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             if (serverManager != null) {
-                serverManager.getTileManager().stop();
+                // Stop HTTP now, but keep the tile writer alive for chunk-unload saves.
                 serverManager.stop();
+            }
+        });
+
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            if (serverManager != null) {
+                // Chunk unloads are complete; flush and close the disk writer.
+                serverManager.getTileManager().stop();
             }
         });
     }

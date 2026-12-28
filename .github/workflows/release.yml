@@ -82,6 +82,9 @@ jobs:
           PY
           jar tf "slatechart-${VERSION}.jar" | grep -Fx 'assets/slatechart/icon.png'
 
+      - name: Run shutdown regression test
+        run: bash scripts/test-shutdown.sh
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
